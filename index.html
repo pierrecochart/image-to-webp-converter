@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="canonical" href="https://pierrecochart.github.io/image-to-webp-converter/" />
+    <title>Free Bulk Image to WebP Converter | Pierre Cochart</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Google+Sans:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+
+    <style>
+        :root {
+            --primary-color: #1a73e8; /* Google Blue */
+            --primary-hover: #1557b0;
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-color: #202124;
+            --text-secondary: #5f6368;
+            --border-color: #dadce0;
+            --success-color: #1e8e3e;
+            --radius: 8px;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        h1 {
+            font-family: 'Google Sans', sans-serif;
+            font-weight: 400;
+            color: var(--text-color);
+            margin-bottom: 24px;
+        }
+
+        .main-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: 0 1px 2px 0 rgba(60,64,67,0.3), 0 2px 6px 2px rgba(60,64,67,0.15);
+            width: 100%;
+            max-width: 800px;
+            padding: 40px;
+            box-sizing: border-box;
+            text-align: center;
+        }
+
+        /* Upload Area */
+        .drop-zone {
+            border: 2px dashed var(--border-color);
+            border-radius: var(--radius);
+            padding: 40px 20px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            background-color: #fafafa;
+        }
+
+        .drop-zone:hover, .drop-zone.dragover {
+            border-color: var(--primary-color);
+            background-color: #f1f3f4;
+        }
+
+        .drop-icon {
+            font-size: 48px;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        .drop-text {
+            color: var(--text-secondary);
+            font-size: 16px;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        /* Controls */
+        .controls {
+            margin-top: 20px;
+            display: none; /* Hidden until files added */
+            border-top: 1px solid var(--border-color);
+            padding-top: 20px;
+        }
+
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 4px;
+            font-family: 'Google Sans', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            text-transform: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-hover);
+            box-shadow: 0 1px 2px 0 rgba(60,64,67,0.30);
+        }
+
+        .btn:disabled {
+            background-color: var(--text-secondary);
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            background-color: #e0e0e0;
+            border-radius: 4px;
+            margin: 20px 0;
+            height: 6px;
+            overflow: hidden;
+            display: none;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: var(--primary-color);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* Stats & Savings */
+        .savings-section {
+            background-color: #e6f4ea;
+            color: var(--success-color);
+            padding: 15px;
+            border-radius: var(--radius);
+            margin-top: 20px;
+            display: none;
+            font-family: 'Google Sans', sans-serif;
+        }
+
+        .savings-highlight {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        /* File List */
+        .file-list {
+            list-style: none;
+            padding: 0;
+            margin-top: 20px;
+            text-align: left;
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            display: none;
+        }
+
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 15px;
+            border-bottom: 1px solid #f1f3f4;
+            font-size: 14px;
+        }
+
+        .file-item:last-child {
+            border-bottom: none;
+        }
+
+        .file-name {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 60%;
+        }
+
+        .status-badge {
+            font-size: 12px;
+            padding: 4px 8px;
+            border-radius: 12px;
+            background-color: #f1f3f4;
+            color: var(--text-secondary);
+        }
+        
+        .status-badge.done {
+            background-color: #e6f4ea;
+            color: var(--success-color);
+        }
+
+        /* Buy Me A Coffee Styles */
+        .bmc-container {
+            margin-top: 40px;
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+            width: 100%;
+        }
+        
+        .bmc-container p {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .bmc-btn-link img {
+            height: 40px;
+            transition: transform 0.2s;
+        }
+        
+        .bmc-btn-link img:hover {
+            transform: scale(1.05);
+        }
+
+    </style>
+</head>
+<body>
+
+    <h1>Image to WebP Converter</h1>
+
+    <div class="main-card">
+        <div class="drop-zone" id="dropZone">
+            <div class="drop-icon">Upload Here</div>
+            <div class="drop-text">
+                <strong>Click to select</strong> or drag and drop images here<br>
+                <span style="font-size: 12px; color: #9aa0a6;">Supports JPG, PNG, BMP</span>
+            </div>
+            <input type="file" id="fileInput" multiple accept="image/*">
+        </div>
+
+        <div class="progress-container" id="progressContainer">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <div id="statusText" style="margin-bottom: 10px; font-size: 14px; color: var(--text-secondary); height: 20px;"></div>
+
+        <div class="savings-section" id="savingsSection">
+            <span class="material-icons" style="vertical-align: middle; margin-right: 5px;">savings</span>
+            Processed <span id="processedCount">0</span> images. 
+            Original: <span id="totalOriginalSize">0 MB</span> | 
+            WebP: <span id="totalNewSize">0 MB</span> <br>
+            <div style="margin-top: 5px;" class="savings-highlight">
+                You saved <span id="totalSavings">0%</span> storage! (<span id="totalSavingsMb">0 MB</span>)
+            </div>
+        </div>
+
+        <div class="controls" id="controls">
+            <button class="btn" id="convertBtn">Convert Images</button>
+            <button class="btn" id="downloadAllBtn" style="background-color: var(--success-color); display:none;">Download All (ZIP)</button>
+        </div>
+
+        <ul class="file-list" id="fileList"></ul>
+
+        <div class="bmc-container">
+            <div><p>This tool is completely free. If you find it useful or use it regularly, consider donating a small amount to help towards its maintenance.</p></div>
+            <a href="https://www.buymeacoffee.com/PierreCochart" target="_blank" class="bmc-btn-link">
+                <img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee">
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const fileList = document.getElementById('fileList');
+        const controls = document.getElementById('controls');
+        const convertBtn = document.getElementById('convertBtn');
+        const downloadAllBtn = document.getElementById('downloadAllBtn');
+        const progressBar = document.getElementById('progressBar');
+        const progressContainer = document.getElementById('progressContainer');
+        const statusText = document.getElementById('statusText');
+        const savingsSection = document.getElementById('savingsSection');
+
+        let filesQueue = [];
+        let convertedFiles = [];
+        let totalOriginalBytes = 0;
+        let totalNewBytes = 0;
+
+        // --- Event Listeners ---
+
+        // Drag & Drop
+        dropZone.addEventListener('click', () => fileInput.click());
+        
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        });
+
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('dragover');
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            handleFiles(e.dataTransfer.files);
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            handleFiles(e.target.files);
+        });
+
+        convertBtn.addEventListener('click', startConversion);
+        
+        downloadAllBtn.addEventListener('click', downloadZip);
+
+        // --- Functions ---
+
+        function handleFiles(files) {
+            if (files.length === 0) return;
+
+            // Reset UI for new batch if needed (optional logic, appending for now)
+            fileList.style.display = 'block';
+            controls.style.display = 'block';
+            downloadAllBtn.style.display = 'none';
+            savingsSection.style.display = 'none';
+            progressBar.style.width = '0%';
+            
+            // Filter images only
+            Array.from(files).forEach(file => {
+                if (file.type.match('image.*')) {
+                    filesQueue.push(file);
+                    addFileToList(file);
+                }
+            });
+
+            statusText.innerText = `${filesQueue.length} images ready to convert.`;
+        }
+
+        function addFileToList(file) {
+            const li = document.createElement('li');
+            li.className = 'file-item';
+            li.id = `file-${file.name}`;
+            li.innerHTML = `
+                <span class="file-name" title="${file.name}">${file.name}</span>
+                <span class="status-badge">Pending</span>
+            `;
+            fileList.appendChild(li);
+        }
+
+        async function startConversion() {
+            if (filesQueue.length === 0) return;
+
+            convertBtn.disabled = true;
+            convertBtn.innerText = "Processing...";
+            progressContainer.style.display = 'block';
+            
+            convertedFiles = []; // Reset converted array
+            totalOriginalBytes = 0;
+            totalNewBytes = 0;
+
+            const zip = new JSZip();
+
+            for (let i = 0; i < filesQueue.length; i++) {
+                const file = filesQueue[i];
+                
+                // Update Progress
+                const percent = Math.round(((i) / filesQueue.length) * 100);
+                progressBar.style.width = `${percent}%`;
+                statusText.innerText = `Converting ${i + 1} of ${filesQueue.length}: ${file.name}`;
+
+                try {
+                    const webpBlob = await convertToWebP(file);
+                    
+                    // Calc savings
+                    totalOriginalBytes += file.size;
+                    totalNewBytes += webpBlob.size;
+
+                    // New filename
+                    const newName = file.name.substring(0, file.name.lastIndexOf('.')) + '.webp';
+                    
+                    // Add to ZIP
+                    zip.file(newName, webpBlob);
+                    
+                    // Update List Item
+                    const li = document.getElementById(`file-${file.name}`);
+                    if(li) {
+                        const badge = li.querySelector('.status-badge');
+                        badge.classList.add('done');
+                        badge.innerText = "Done";
+                    }
+
+                } catch (error) {
+                    console.error("Error converting file:", file.name, error);
+                    const li = document.getElementById(`file-${file.name}`);
+                    if(li) li.querySelector('.status-badge').innerText = "Error";
+                }
+            }
+
+            // Finalize
+            progressBar.style.width = '100%';
+            statusText.innerText = "All images converted successfully!";
+            convertBtn.style.display = 'none';
+            downloadAllBtn.style.display = 'inline-block';
+            
+            showSavings();
+
+            // Prepare global zip for download
+            window.finalZip = zip;
+        }
+
+        function convertToWebP(file) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                const url = URL.createObjectURL(file);
+                
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0);
+                    
+                    // Quality 0.8 is a good standard for WebP
+                    canvas.toBlob((blob) => {
+                        URL.revokeObjectURL(url); // Clean up memory
+                        if(blob) resolve(blob);
+                        else reject(new Error('Conversion failed'));
+                    }, 'image/webp', 0.8);
+                };
+                
+                img.onerror = () => {
+                    URL.revokeObjectURL(url);
+                    reject(new Error('Image load failed'));
+                };
+
+                img.src = url;
+            });
+        }
+
+        function showSavings() {
+            const savedBytes = totalOriginalBytes - totalNewBytes;
+            const savedMb = (savedBytes / (1024 * 1024)).toFixed(2);
+            const savedPercent = ((savedBytes / totalOriginalBytes) * 100).toFixed(1);
+            
+            document.getElementById('processedCount').innerText = filesQueue.length;
+            document.getElementById('totalOriginalSize').innerText = formatBytes(totalOriginalBytes);
+            document.getElementById('totalNewSize').innerText = formatBytes(totalNewBytes);
+            document.getElementById('totalSavings').innerText = savedPercent + "%";
+            document.getElementById('totalSavingsMb').innerText = savedMb + " MB";
+            
+            savingsSection.style.display = 'block';
+        }
+
+        function formatBytes(bytes, decimals = 2) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const dm = decimals < 0 ? 0 : decimals;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+        }
+
+        function downloadZip() {
+            if(!window.finalZip) return;
+            statusText.innerText = "Generating ZIP file...";
+            window.finalZip.generateAsync({type:"blob"})
+            .then(function(content) {
+                saveAs(content, "converted_images.zip");
+                statusText.innerText = "Download started!";
+            });
+        }
+
+    </script>
+</body>
+</html>
