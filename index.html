@@ -5,27 +5,43 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="canonical" href="https://pierrecochart.github.io/image-to-webp-converter/" />
     <title>Free Bulk Image to WebP Converter | Pierre Cochart</title>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Google+Sans:wght@400;500&display=swap" rel="stylesheet">
+    <meta name="description" content="Convert JPG, PNG, and BMP images to WebP in bulk, right in your browser. See exactly how much file size you save, then download everything as a ZIP. Free, no uploads.">
+    <meta property="og:title" content="Free Bulk Image to WebP Converter">
+    <meta property="og:description" content="Convert images to WebP in bulk with live savings stats. Free, entirely client-side.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://pierrecochart.github.io/image-to-webp-converter/">
+    <meta property="og:image" content="https://placehold.co/1200x630/0F6E8C/FAFAF7?font=roboto&text=Image+to+WebP+Converter">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://placehold.co/1200x630/0F6E8C/FAFAF7?font=roboto&text=Image+to+WebP+Converter">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
 
     <style>
         :root {
-            --primary-color: #1a73e8; /* Google Blue */
-            --primary-hover: #1557b0;
-            --bg-color: #f8f9fa;
-            --card-bg: #ffffff;
-            --text-color: #202124;
-            --text-secondary: #5f6368;
-            --border-color: #dadce0;
-            --success-color: #1e8e3e;
+            --paper: #FAFAF7;
+            --panel: #EFEEE7;
+            --ink: #191D22;
+            --ink-soft: #565C64;
+            --line: #DAD7CC;
+            --blueprint: #0F6E8C;
+            --blueprint-dark: #0B5570;
+            --amber: #E8A33D;
+            --signal-green: #2F8558;
+            --signal-green-bg: #E5F1EA;
+            --font-display: 'Space Grotesk', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            --font-mono: 'IBM Plex Mono', monospace;
             --radius: 8px;
         }
 
         body {
-            font-family: 'Roboto', sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-color);
+            font-family: var(--font-body);
+            background-color: var(--panel);
+            color: var(--ink);
             margin: 0;
             padding: 20px;
             display: flex;
@@ -35,16 +51,17 @@
         }
 
         h1 {
-            font-family: 'Google Sans', sans-serif;
-            font-weight: 400;
-            color: var(--text-color);
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 26px;
+            color: var(--ink);
             margin-bottom: 24px;
         }
 
         .main-card {
-            background: var(--card-bg);
+            background: var(--paper);
             border-radius: var(--radius);
-            box-shadow: 0 1px 2px 0 rgba(60,64,67,0.3), 0 2px 6px 2px rgba(60,64,67,0.15);
+            border: 1px solid var(--line);
             width: 100%;
             max-width: 800px;
             padding: 40px;
@@ -54,28 +71,30 @@
 
         /* Upload Area */
         .drop-zone {
-            border: 2px dashed var(--border-color);
+            border: 2px dashed var(--line);
             border-radius: var(--radius);
             padding: 40px 20px;
             transition: all 0.2s ease;
             cursor: pointer;
-            background-color: #fafafa;
+            background-color: var(--panel);
         }
 
         .drop-zone:hover, .drop-zone.dragover {
-            border-color: var(--primary-color);
-            background-color: #f1f3f4;
+            border-color: var(--blueprint);
+            background-color: #E4EEF1;
         }
 
         .drop-icon {
-            font-size: 48px;
-            color: var(--primary-color);
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: 18px;
+            color: var(--blueprint);
             margin-bottom: 15px;
         }
 
         .drop-text {
-            color: var(--text-secondary);
-            font-size: 16px;
+            color: var(--ink-soft);
+            font-size: 15px;
         }
 
         #fileInput {
@@ -85,35 +104,33 @@
         /* Controls */
         .controls {
             margin-top: 20px;
-            display: none; /* Hidden until files added */
-            border-top: 1px solid var(--border-color);
+            display: none;
+            border-top: 1px solid var(--line);
             padding-top: 20px;
         }
 
         .btn {
-            background-color: var(--primary-color);
+            background-color: var(--blueprint);
             color: white;
             border: none;
             padding: 10px 24px;
             border-radius: 4px;
-            font-family: 'Google Sans', sans-serif;
+            font-family: var(--font-body);
             font-size: 14px;
-            font-weight: 500;
+            font-weight: 600;
             cursor: pointer;
             transition: background-color 0.2s;
-            text-transform: none;
             display: inline-flex;
             align-items: center;
             gap: 8px;
         }
 
         .btn:hover {
-            background-color: var(--primary-hover);
-            box-shadow: 0 1px 2px 0 rgba(60,64,67,0.30);
+            background-color: var(--blueprint-dark);
         }
 
         .btn:disabled {
-            background-color: var(--text-secondary);
+            background-color: var(--ink-soft);
             cursor: not-allowed;
             opacity: 0.7;
         }
@@ -121,7 +138,7 @@
         /* Progress Bar */
         .progress-container {
             width: 100%;
-            background-color: #e0e0e0;
+            background-color: var(--panel);
             border-radius: 4px;
             margin: 20px 0;
             height: 6px;
@@ -131,24 +148,24 @@
 
         .progress-bar {
             height: 100%;
-            background-color: var(--primary-color);
+            background-color: var(--blueprint);
             width: 0%;
             transition: width 0.3s ease;
         }
 
         /* Stats & Savings */
         .savings-section {
-            background-color: #e6f4ea;
-            color: var(--success-color);
+            background-color: var(--signal-green-bg);
+            color: var(--signal-green);
             padding: 15px;
             border-radius: var(--radius);
             margin-top: 20px;
             display: none;
-            font-family: 'Google Sans', sans-serif;
+            font-family: var(--font-body);
         }
 
         .savings-highlight {
-            font-weight: bold;
+            font-weight: 700;
             font-size: 1.1em;
         }
 
@@ -160,7 +177,7 @@
             text-align: left;
             max-height: 300px;
             overflow-y: auto;
-            border: 1px solid var(--border-color);
+            border: 1px solid var(--line);
             border-radius: 4px;
             display: none;
         }
@@ -170,7 +187,7 @@
             justify-content: space-between;
             align-items: center;
             padding: 10px 15px;
-            border-bottom: 1px solid #f1f3f4;
+            border-bottom: 1px solid var(--panel);
             font-size: 14px;
         }
 
@@ -189,289 +206,607 @@
             font-size: 12px;
             padding: 4px 8px;
             border-radius: 12px;
-            background-color: #f1f3f4;
-            color: var(--text-secondary);
-        }
-        
-        .status-badge.done {
-            background-color: #e6f4ea;
-            color: var(--success-color);
+            background-color: var(--panel);
+            color: var(--ink-soft);
         }
 
-        /* Buy Me A Coffee Styles */
-        .bmc-container {
+        .status-badge.done {
+            background-color: var(--signal-green-bg);
+            color: var(--signal-green);
+        }
+
+        /* Buy Me a Coffee card (standardised component) */
+        .bmc-card {
             margin-top: 40px;
             text-align: center;
             padding-top: 20px;
-            border-top: 1px solid var(--border-color);
+            border-top: 1px solid var(--line);
             width: 100%;
         }
-        
-        .bmc-container p {
-            color: var(--text-secondary);
-            font-size: 14px;
-            margin-bottom: 15px;
+        .bmc-card__icon { font-size: 1.4rem; margin-bottom: 6px; }
+        .bmc-card__heading { font-family: var(--font-display); font-weight: 600; font-size: 0.98rem; color: var(--ink); margin: 0 0 6px; }
+        .bmc-card__text { font-size: 12.5px; color: var(--ink-soft); margin-bottom: 14px; line-height: 1.5; }
+        .bmc-card__button { display: inline-flex; align-items: center; gap: 8px; background: var(--blueprint); color: #fff; text-decoration: none; font-family: var(--font-body); font-weight: 600; font-size: 0.85rem; padding: 10px 18px; border-radius: 6px; transition: background .15s ease; }
+        .bmc-card__button:hover { background: var(--blueprint-dark); }
+        .bmc-card__button svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+        /* --- Site header --- */
+        .site-header { background: var(--paper); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 100; font-family: var(--font-body); width: 100%; }
+        .site-header__ruler { height: 4px; background-image: repeating-linear-gradient(90deg, var(--blueprint) 0 1px, transparent 1px 12px); opacity: 0.5; }
+        .site-header__inner { max-width: 1140px; margin: 0 auto; padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; }
+        .site-header__brand { text-decoration: none; color: var(--ink); line-height: 1.1; }
+        .site-header__eyebrow { display: block; font-family: var(--font-mono); font-size: 0.65rem; letter-spacing: 0.14em; color: var(--blueprint); text-transform: uppercase; margin-bottom: 2px; }
+        .site-header__wordmark { display: block; font-family: var(--font-display); font-weight: 700; font-size: 1.15rem; color: var(--ink); }
+        .nav-toggle { display: none; flex-direction: column; gap: 4px; background: none; border: 1px solid var(--line); border-radius: 4px; cursor: pointer; padding: 8px 10px; }
+        .nav-toggle span { width: 18px; height: 2px; background: var(--ink); display: block; }
+        .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+        .site-nav__list { display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; }
+        .site-nav__item { position: relative; }
+        .site-nav__link { background: none; border: none; font: inherit; font-family: var(--font-body); font-weight: 500; font-size: 0.92rem; cursor: pointer; padding: 9px 12px; color: var(--ink); text-decoration: none; display: inline-block; border-radius: 4px; }
+        .site-nav__link:hover, .site-nav__link:focus { color: var(--blueprint); background: var(--panel); }
+        .dropdown { list-style: none; margin: 0; padding: 6px; position: absolute; top: 100%; left: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 10px 28px rgba(25,29,34,0.10); min-width: 250px; opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity .15s ease, transform .15s ease, visibility .15s; }
+        .has-dropdown:hover .dropdown, .has-dropdown:focus-within .dropdown { opacity: 1; visibility: visible; transform: translateY(0); }
+        .dropdown li a { display: block; padding: 8px 10px; color: var(--ink); text-decoration: none; border-radius: 4px; font-size: 0.88rem; border-left: 2px solid transparent; }
+        .dropdown li a:hover, .dropdown li a:focus { background: var(--panel); border-left-color: var(--blueprint); color: var(--blueprint-dark); }
+        @media (max-width: 860px) {
+          .nav-toggle { display: flex; }
+          .site-nav { display: none; width: 100%; order: 3; }
+          .site-nav.is-open { display: block; }
+          .site-nav__list { flex-direction: column; gap: 0; }
+          .site-nav__item { width: 100%; }
+          .dropdown { position: static; opacity: 1; visibility: visible; transform: none; box-shadow: none; border: none; display: none; padding-left: 10px; }
+          .has-dropdown.is-open .dropdown { display: block; }
+          .site-header__inner { flex-wrap: wrap; }
         }
 
-        .bmc-btn-link img {
-            height: 40px;
-            transition: transform 0.2s;
-        }
-        
-        .bmc-btn-link img:hover {
-            transform: scale(1.05);
-        }
+        /* --- SEO content block --- */
+        .tool-content { max-width: 780px; margin: 64px auto 0; padding: 0 20px; font-family: var(--font-body); color: var(--ink); line-height: 1.65; width: 100%; box-sizing: border-box; text-align: left; }
+        .tool-content h2 { font-family: var(--font-display); font-size: 1.5rem; margin: 40px 0 14px; color: var(--ink); }
+        .tool-content p { font-size: 0.98rem; color: var(--ink-soft); margin: 0 0 14px; }
+        .faq-item { position: relative; border: 1px solid var(--line); border-radius: 6px; padding: 4px 16px; margin-bottom: 10px; background: var(--paper); }
+        .faq-item::before, .faq-item::after { content: ""; position: absolute; width: 10px; height: 10px; border-color: var(--blueprint); border-style: solid; opacity: 0.6; }
+        .faq-item::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+        .faq-item::after { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+        .faq-item summary { cursor: pointer; font-weight: 600; padding: 14px 0; font-size: 0.96rem; list-style: none; }
+        .faq-item summary::-webkit-details-marker { display: none; }
+        .faq-item summary::after { content: "+"; float: right; font-family: var(--font-mono); color: var(--blueprint); }
+        .faq-item[open] summary::after { content: "–"; }
+        .faq-item p { padding-bottom: 14px; margin: 0; }
+        .related-tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 16px; }
+        .related-tools__card { position: relative; display: block; border: 1px solid var(--line); border-radius: 6px; padding: 18px; text-decoration: none; background: var(--paper); transition: border-color .15s ease; }
+        .related-tools__card:hover { border-color: var(--blueprint); }
+        .related-tools__card::before, .related-tools__card::after { content: ""; position: absolute; width: 10px; height: 10px; border-color: var(--blueprint); border-style: solid; opacity: 0.6; }
+        .related-tools__card::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+        .related-tools__card::after { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+        .related-tools__eyebrow { font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--blueprint); margin: 0 0 6px; }
+        .related-tools__name { font-family: var(--font-display); font-weight: 600; font-size: 0.98rem; color: var(--ink); margin: 0 0 4px; }
+        .related-tools__desc { font-size: 0.85rem; color: var(--ink-soft); margin: 0; }
+        @media (max-width: 720px) { .related-tools { grid-template-columns: 1fr; } }
 
+        /* --- Site footer --- */
+        .site-footer { background: var(--panel); border-top: 1px solid var(--line); margin-top: 60px; font-family: var(--font-body); width: 100%; }
+        .site-footer__cta { border-bottom: 1px solid var(--line); }
+        .site-footer__cta-inner { max-width: 1140px; margin: 0 auto; padding: 36px 20px; display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; box-sizing: border-box; }
+        .site-footer__cta-text { font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--blueprint); margin: 0 0 4px; }
+        .site-footer__cta-heading { font-family: var(--font-display); font-weight: 600; font-size: 1.2rem; color: var(--ink); margin: 0; }
+        .site-footer__cta-link { font-family: var(--font-body); font-weight: 600; font-size: 0.9rem; color: #fff; background: var(--blueprint); text-decoration: none; padding: 12px 20px; border-radius: 6px; white-space: nowrap; transition: background .15s ease; }
+        .site-footer__cta-link:hover { background: var(--blueprint-dark); }
+        .site-footer__inner { max-width: 1140px; margin: 0 auto; padding: 40px 20px 20px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; box-sizing: border-box; text-align: left; }
+        .site-footer__col h3 { font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-soft); margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+        .site-footer__col ul { list-style: none; margin: 0; padding: 0; }
+        .site-footer__col li { margin-bottom: 8px; }
+        .site-footer__col a { color: var(--ink); text-decoration: none; font-size: 0.9rem; }
+        .site-footer__col a:hover { color: var(--blueprint); text-decoration: underline; }
+        .site-footer__bottom { max-width: 1140px; margin: 0 auto; padding: 18px 20px 30px; border-top: 1px solid var(--line); font-size: 0.82rem; color: var(--ink-soft); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; box-sizing: border-box; }
+        .site-footer__bottom a { color: var(--ink-soft); }
+        .site-footer__bottom a:hover { color: var(--blueprint); }
+        @media (max-width: 860px) { .site-footer__inner { grid-template-columns: repeat(2, 1fr); } }
     </style>
 </head>
 <body>
 
-    <h1>Image to WebP Converter</h1>
+<header class="site-header">
+  <div class="site-header__ruler"></div>
+  <div class="site-header__inner">
+    <a class="site-header__brand" href="https://pierrecochart.github.io/">
+      <span class="site-header__eyebrow">Free Web Toolkit</span>
+      <span class="site-header__wordmark">Pierre Cochart</span>
+    </a>
 
-    <div class="main-card">
-        <div class="drop-zone" id="dropZone">
-            <div class="drop-icon">Upload Here</div>
-            <div class="drop-text">
-                <strong>Click to select</strong> or drag and drop images here<br>
-                <span style="font-size: 12px; color: #9aa0a6;">Supports JPG, PNG, BMP</span>
-            </div>
-            <input type="file" id="fileInput" multiple accept="image/*">
+    <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="siteNav">
+      <span></span><span></span><span></span>
+      <span class="sr-only">Menu</span>
+    </button>
+
+    <nav class="site-nav" id="siteNav">
+      <ul class="site-nav__list">
+        <li class="site-nav__item has-dropdown">
+          <button class="site-nav__link" aria-expanded="false">Image &amp; Media</button>
+          <ul class="dropdown">
+            <li><a href="https://pierrecochart.github.io/image-cropper/">Bulk Image Cropper</a></li>
+            <li><a href="https://pierrecochart.github.io/image-background-remover/">Image Background Remover</a></li>
+            <li><a href="https://pierrecochart.github.io/color-palette-generator/">Color Palette Generator</a></li>
+            <li><a href="https://pierrecochart.github.io/duotone-generator/">Duotone Generator</a></li>
+            <li><a href="https://pierrecochart.github.io/image-dithering-tool/">Image Dithering Tool</a></li>
+            <li><a href="https://pierrecochart.github.io/advanced-image-cropping-tool/">Advanced Image Cropper</a></li>
+            <li><a href="https://pierrecochart.github.io/image-to-webp-converter/">Image to WebP Converter</a></li>
+            <li><a href="https://pierrecochart.github.io/quickfav-favicon-maker/">QuickFav Favicon Maker</a></li>
+            <li><a href="https://pierrecochart.github.io/svg-cleaner/">SVG Cleaner</a></li>
+            <li><a href="https://pierrecochart.github.io/code-screenshot-image-creator/">Code Screenshot Generator</a></li>
+          </ul>
+        </li>
+        <li class="site-nav__item has-dropdown">
+          <button class="site-nav__link" aria-expanded="false">SEO &amp; Content</button>
+          <ul class="dropdown">
+            <li><a href="https://pierrecochart.github.io/canonical-generating-tool/">Canonical Generator</a></li>
+            <li><a href="https://pierrecochart.github.io/useful-links-builder/">Useful Links Builder</a></li>
+            <li><a href="https://pierrecochart.github.io/hreflang-generator-tool/">Hreflang Generator</a></li>
+            <li><a href="https://pierrecochart.github.io/website-migration-bulk-redirect-tool/">Bulk Redirect Mapper</a></li>
+            <li><a href="https://pierrecochart.github.io/google-dork-search-operator-tool/">Google Dork Builder</a></li>
+            <li><a href="https://pierrecochart.github.io/keyword-mixer-tool/">Keyword Mixer</a></li>
+            <li><a href="https://pierrecochart.github.io/SERP-Snippet-Viewer-Optimiser/">SERP Simulator</a></li>
+            <li><a href="https://pierrecochart.github.io/seo-bulk-header-audit-tool/">SEO Header Audit</a></li>
+            <li><a href="https://pierrecochart.github.io/faq-generator/">FAQ &amp; Schema Generator</a></li>
+            <li><a href="https://pierrecochart.github.io/internal-link-weaver/">Internal Link Weaver</a></li>
+            <li><a href="https://pierrecochart.github.io/word-character-counter-read-time/">Word &amp; Character Counter</a></li>
+            <li><a href="https://pierrecochart.github.io/ai-blog-summarizer-button-generator/">AI Blog Summarizer</a></li>
+          </ul>
+        </li>
+        <li class="site-nav__item has-dropdown">
+          <button class="site-nav__link" aria-expanded="false">PPC &amp; Analytics</button>
+          <ul class="dropdown">
+            <li><a href="https://pierrecochart.github.io/google-adwords-campaign-architect-tool/">AdWords Architect</a></li>
+            <li><a href="https://pierrecochart.github.io/roas-modeller/">ROAS Modeller</a></li>
+            <li><a href="https://pierrecochart.github.io/statistical-significance-calculator/">Significance Calculator</a></li>
+          </ul>
+        </li>
+        <li class="site-nav__item has-dropdown">
+          <button class="site-nav__link" aria-expanded="false">Development</button>
+          <ul class="dropdown">
+            <li><a href="https://pierrecochart.github.io/document-html-link-remover/">Link Remover Tool</a></li>
+            <li><a href="https://pierrecochart.github.io/word-doc-content-sanitizer/">Word Content Sanitizer</a></li>
+            <li><a href="https://pierrecochart.github.io/github-website-builder/">GitHub Website Builder</a></li>
+            <li><a href="https://pierrecochart.github.io/html-editor/">HTML Editor</a></li>
+            <li><a href="https://pierrecochart.github.io/app-store-event-previewer/">App Store Event Previewer</a></li>
+          </ul>
+        </li>
+        <li class="site-nav__item">
+          <a class="site-nav__link" href="https://searchfoundry.co.uk" target="_blank" rel="noopener">SEO/PPC Help ↗</a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<h1 style="margin-top:40px;">Image to WebP Converter</h1>
+
+<div class="main-card">
+    <div class="drop-zone" id="dropZone">
+        <div class="drop-icon">Upload Here</div>
+        <div class="drop-text">
+            <strong>Click to select</strong> or drag and drop images here<br>
+            <span style="font-size: 12px; color: #9aa0a6;">Supports JPG, PNG, BMP</span>
         </div>
+        <input type="file" id="fileInput" multiple accept="image/*">
+    </div>
 
-        <div class="progress-container" id="progressContainer">
-            <div class="progress-bar" id="progressBar"></div>
-        </div>
-        <div id="statusText" style="margin-bottom: 10px; font-size: 14px; color: var(--text-secondary); height: 20px;"></div>
+    <div class="progress-container" id="progressContainer">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <div id="statusText" style="margin-bottom: 10px; font-size: 14px; color: var(--ink-soft); height: 20px;"></div>
 
-        <div class="savings-section" id="savingsSection">
-            <span class="material-icons" style="vertical-align: middle; margin-right: 5px;">savings</span>
-            Processed <span id="processedCount">0</span> images. 
-            Original: <span id="totalOriginalSize">0 MB</span> | 
-            WebP: <span id="totalNewSize">0 MB</span> <br>
-            <div style="margin-top: 5px;" class="savings-highlight">
-                You saved <span id="totalSavings">0%</span> storage! (<span id="totalSavingsMb">0 MB</span>)
-            </div>
-        </div>
-
-        <div class="controls" id="controls">
-            <button class="btn" id="convertBtn">Convert Images</button>
-            <button class="btn" id="downloadAllBtn" style="background-color: var(--success-color); display:none;">Download All (ZIP)</button>
-        </div>
-
-        <ul class="file-list" id="fileList"></ul>
-
-        <div class="bmc-container">
-            <div><p>This tool is completely free. If you find it useful or use it regularly, consider donating a small amount to help towards its maintenance.</p></div>
-            <a href="https://www.buymeacoffee.com/PierreCochart" target="_blank" class="bmc-btn-link">
-                <img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee">
-            </a>
+    <div class="savings-section" id="savingsSection">
+        Processed <span id="processedCount">0</span> images.
+        Original: <span id="totalOriginalSize">0 MB</span> |
+        WebP: <span id="totalNewSize">0 MB</span> <br>
+        <div style="margin-top: 5px;" class="savings-highlight">
+            You saved <span id="totalSavings">0%</span> storage! (<span id="totalSavingsMb">0 MB</span>)
         </div>
     </div>
 
-    <script>
-        // DOM Elements
-        const dropZone = document.getElementById('dropZone');
-        const fileInput = document.getElementById('fileInput');
-        const fileList = document.getElementById('fileList');
-        const controls = document.getElementById('controls');
-        const convertBtn = document.getElementById('convertBtn');
-        const downloadAllBtn = document.getElementById('downloadAllBtn');
-        const progressBar = document.getElementById('progressBar');
-        const progressContainer = document.getElementById('progressContainer');
-        const statusText = document.getElementById('statusText');
-        const savingsSection = document.getElementById('savingsSection');
+    <div class="controls" id="controls">
+        <button class="btn" id="convertBtn">Convert Images</button>
+        <button class="btn" id="downloadAllBtn" style="background-color: var(--signal-green); display:none;">Download All (ZIP)</button>
+    </div>
 
-        let filesQueue = [];
-        let convertedFiles = [];
-        let totalOriginalBytes = 0;
-        let totalNewBytes = 0;
+    <ul class="file-list" id="fileList"></ul>
 
-        // --- Event Listeners ---
+    <div class="bmc-card">
+        <div class="bmc-card__icon">☕</div>
+        <p class="bmc-card__heading">This tool is free to use</p>
+        <p class="bmc-card__text">If it saved you some time, consider buying me a coffee to support future updates.</p>
+        <a class="bmc-card__button" href="https://www.buymeacoffee.com/PierreCochart" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 10h14a2 2 0 0 1 2 2v1a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M20 12h1a2 2 0 0 1 2 2 3 3 0 0 1-3 3h-1" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 3c-.5 1-.5 1.8 0 2.5M12 3c-.5 1-.5 1.8 0 2.5M16 3c-.5 1-.5 1.8 0 2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            Buy me a coffee
+        </a>
+    </div>
+</div>
 
-        // Drag & Drop
-        dropZone.addEventListener('click', () => fileInput.click());
-        
-        dropZone.addEventListener('dragover', (e) => {
-            e.preventDefault();
-            dropZone.classList.add('dragover');
-        });
+<!-- ============================================================ -->
+<!-- SEO CONTENT BLOCK -->
+<!-- ============================================================ -->
+<section class="tool-content">
 
-        dropZone.addEventListener('dragleave', () => {
-            dropZone.classList.remove('dragover');
-        });
+  <h2>What does the Image to WebP Converter do?</h2>
+  <p>This tool converts a whole batch of JPG, PNG, or BMP images to WebP at once, directly in your browser, and shows you exactly how much file size you've saved in the process. WebP typically produces smaller files than JPEG or PNG at equivalent visual quality, which makes it a common choice for speeding up page load times.</p>
+  <p>Drag and drop your images (or click to select), hit convert, and download everything as a single ZIP. Nothing is uploaded anywhere — each image is decoded and re-encoded locally using the browser's own canvas engine.</p>
+  <p>The savings summary after conversion shows your total original size, total WebP size, and the percentage and megabytes saved — useful if you're documenting a page-speed improvement for a client or stakeholder.</p>
 
-        dropZone.addEventListener('drop', (e) => {
-            e.preventDefault();
-            dropZone.classList.remove('dragover');
-            handleFiles(e.dataTransfer.files);
-        });
+  <h2>Frequently asked questions</h2>
 
-        fileInput.addEventListener('change', (e) => {
-            handleFiles(e.target.files);
-        });
+  <div class="faq-item">
+    <details>
+      <summary>Is the Image to WebP Converter free to use?</summary>
+      <p>Yes, completely free with no account, watermark, or limit on how many images you convert.</p>
+    </details>
+  </div>
 
-        convertBtn.addEventListener('click', startConversion);
-        
-        downloadAllBtn.addEventListener('click', downloadZip);
+  <div class="faq-item">
+    <details>
+      <summary>Are my images uploaded to a server?</summary>
+      <p>No. Every conversion happens locally in your browser using the Canvas API — your files never leave your device.</p>
+    </details>
+  </div>
 
-        // --- Functions ---
+  <div class="faq-item">
+    <details>
+      <summary>What image formats can I convert from?</summary>
+      <p>JPG, PNG, and BMP are all supported as input. Output is always WebP.</p>
+    </details>
+  </div>
 
-        function handleFiles(files) {
-            if (files.length === 0) return;
+  <div class="faq-item">
+    <details>
+      <summary>How much smaller will my images be?</summary>
+      <p>It varies by image, but WebP commonly produces files 25–35% smaller than equivalent-quality JPEGs. The tool shows your exact savings percentage after each batch.</p>
+    </details>
+  </div>
 
-            // Reset UI for new batch if needed (optional logic, appending for now)
-            fileList.style.display = 'block';
-            controls.style.display = 'block';
-            downloadAllBtn.style.display = 'none';
-            savingsSection.style.display = 'none';
-            progressBar.style.width = '0%';
-            
-            // Filter images only
-            Array.from(files).forEach(file => {
-                if (file.type.match('image.*')) {
-                    filesQueue.push(file);
-                    addFileToList(file);
-                }
-            });
+  <div class="faq-item">
+    <details>
+      <summary>Does converting to WebP reduce image quality?</summary>
+      <p>Conversion uses a quality setting tuned to balance file size and visual fidelity, similar to a standard "high quality" JPEG export — suitable for most web use without a visible quality loss.</p>
+    </details>
+  </div>
 
-            statusText.innerText = `${filesQueue.length} images ready to convert.`;
-        }
+  <h2>Related tools</h2>
+  <div class="related-tools">
+    <a class="related-tools__card" href="https://pierrecochart.github.io/image-cropper/">
+      <p class="related-tools__eyebrow">Image &amp; Media</p>
+      <p class="related-tools__name">Bulk Image Cropper</p>
+      <p class="related-tools__desc">Crop and resize a batch of images before converting them to WebP.</p>
+    </a>
+    <a class="related-tools__card" href="https://pierrecochart.github.io/advanced-image-cropping-tool/">
+      <p class="related-tools__eyebrow">Image &amp; Media</p>
+      <p class="related-tools__name">Advanced Image Cropper</p>
+      <p class="related-tools__desc">Precision cropping with custom aspect ratios and fine controls.</p>
+    </a>
+    <a class="related-tools__card" href="https://pierrecochart.github.io/svg-cleaner/">
+      <p class="related-tools__eyebrow">Image &amp; Media</p>
+      <p class="related-tools__name">SVG Cleaner</p>
+      <p class="related-tools__desc">Strip bloat out of vector graphics for an even lighter page.</p>
+    </a>
+  </div>
 
-        function addFileToList(file) {
-            const li = document.createElement('li');
-            li.className = 'file-item';
-            li.id = `file-${file.name}`;
-            li.innerHTML = `
-                <span class="file-name" title="${file.name}">${file.name}</span>
-                <span class="status-badge">Pending</span>
-            `;
-            fileList.appendChild(li);
-        }
+</section>
 
-        async function startConversion() {
-            if (filesQueue.length === 0) return;
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    { "@type": "Question", "name": "Is the Image to WebP Converter free to use?", "acceptedAnswer": { "@type": "Answer", "text": "Yes, completely free with no account, watermark, or limit on how many images you convert." } },
+    { "@type": "Question", "name": "Are my images uploaded to a server?", "acceptedAnswer": { "@type": "Answer", "text": "No. Every conversion happens locally in your browser using the Canvas API — your files never leave your device." } },
+    { "@type": "Question", "name": "What image formats can I convert from?", "acceptedAnswer": { "@type": "Answer", "text": "JPG, PNG, and BMP are all supported as input. Output is always WebP." } },
+    { "@type": "Question", "name": "How much smaller will my images be?", "acceptedAnswer": { "@type": "Answer", "text": "It varies by image, but WebP commonly produces files 25-35% smaller than equivalent-quality JPEGs. The tool shows your exact savings percentage after each batch." } },
+    { "@type": "Question", "name": "Does converting to WebP reduce image quality?", "acceptedAnswer": { "@type": "Answer", "text": "Conversion uses a quality setting tuned to balance file size and visual fidelity, similar to a standard high quality JPEG export — suitable for most web use without a visible quality loss." } }
+  ]
+}
+</script>
 
-            convertBtn.disabled = true;
-            convertBtn.innerText = "Processing...";
-            progressContainer.style.display = 'block';
-            
-            convertedFiles = []; // Reset converted array
-            totalOriginalBytes = 0;
-            totalNewBytes = 0;
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Image to WebP Converter",
+  "url": "https://pierrecochart.github.io/image-to-webp-converter/",
+  "applicationCategory": "DesignApplication",
+  "operatingSystem": "Any (runs in browser)",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "GBP" },
+  "creator": { "@type": "Person", "name": "Pierre Cochart", "url": "https://pierrecochart.github.io/" }
+}
+</script>
 
-            const zip = new JSZip();
+<!-- ============================================================ -->
+<!-- SITE FOOTER -->
+<!-- ============================================================ -->
+<footer class="site-footer">
+  <div class="site-footer__cta">
+    <div class="site-footer__cta-inner">
+      <div>
+        <p class="site-footer__cta-text">Need more than a free tool?</p>
+        <p class="site-footer__cta-heading">The Search Foundry runs SEO &amp; PPC strategy for growing brands.</p>
+      </div>
+      <a class="site-footer__cta-link" href="https://searchfoundry.co.uk" target="_blank" rel="noopener">Talk to the agency ↗</a>
+    </div>
+  </div>
 
-            for (let i = 0; i < filesQueue.length; i++) {
-                const file = filesQueue[i];
-                
-                // Update Progress
-                const percent = Math.round(((i) / filesQueue.length) * 100);
-                progressBar.style.width = `${percent}%`;
-                statusText.innerText = `Converting ${i + 1} of ${filesQueue.length}: ${file.name}`;
+  <div class="site-footer__inner">
+    <div class="site-footer__col">
+      <h3>Image &amp; Media</h3>
+      <ul>
+        <li><a href="https://pierrecochart.github.io/image-cropper/">Bulk Image Cropper</a></li>
+        <li><a href="https://pierrecochart.github.io/image-background-remover/">Image Background Remover</a></li>
+        <li><a href="https://pierrecochart.github.io/color-palette-generator/">Color Palette Generator</a></li>
+        <li><a href="https://pierrecochart.github.io/duotone-generator/">Duotone Generator</a></li>
+        <li><a href="https://pierrecochart.github.io/image-dithering-tool/">Image Dithering Tool</a></li>
+        <li><a href="https://pierrecochart.github.io/advanced-image-cropping-tool/">Advanced Image Cropper</a></li>
+        <li><a href="https://pierrecochart.github.io/image-to-webp-converter/">Image to WebP Converter</a></li>
+        <li><a href="https://pierrecochart.github.io/quickfav-favicon-maker/">QuickFav Favicon Maker</a></li>
+        <li><a href="https://pierrecochart.github.io/svg-cleaner/">SVG Cleaner</a></li>
+        <li><a href="https://pierrecochart.github.io/code-screenshot-image-creator/">Code Screenshot Generator</a></li>
+      </ul>
+    </div>
+    <div class="site-footer__col">
+      <h3>SEO &amp; Content</h3>
+      <ul>
+        <li><a href="https://pierrecochart.github.io/canonical-generating-tool/">Canonical Generator</a></li>
+        <li><a href="https://pierrecochart.github.io/useful-links-builder/">Useful Links Builder</a></li>
+        <li><a href="https://pierrecochart.github.io/hreflang-generator-tool/">Hreflang Generator</a></li>
+        <li><a href="https://pierrecochart.github.io/website-migration-bulk-redirect-tool/">Bulk Redirect Mapper</a></li>
+        <li><a href="https://pierrecochart.github.io/google-dork-search-operator-tool/">Google Dork Builder</a></li>
+        <li><a href="https://pierrecochart.github.io/keyword-mixer-tool/">Keyword Mixer</a></li>
+        <li><a href="https://pierrecochart.github.io/SERP-Snippet-Viewer-Optimiser/">SERP Simulator</a></li>
+        <li><a href="https://pierrecochart.github.io/seo-bulk-header-audit-tool/">SEO Header Audit</a></li>
+        <li><a href="https://pierrecochart.github.io/faq-generator/">FAQ &amp; Schema Generator</a></li>
+        <li><a href="https://pierrecochart.github.io/internal-link-weaver/">Internal Link Weaver</a></li>
+        <li><a href="https://pierrecochart.github.io/word-character-counter-read-time/">Word &amp; Character Counter</a></li>
+        <li><a href="https://pierrecochart.github.io/ai-blog-summarizer-button-generator/">AI Blog Summarizer</a></li>
+      </ul>
+    </div>
+    <div class="site-footer__col">
+      <h3>PPC &amp; Analytics</h3>
+      <ul>
+        <li><a href="https://pierrecochart.github.io/google-adwords-campaign-architect-tool/">AdWords Architect</a></li>
+        <li><a href="https://pierrecochart.github.io/roas-modeller/">ROAS Modeller</a></li>
+        <li><a href="https://pierrecochart.github.io/statistical-significance-calculator/">Significance Calculator</a></li>
+      </ul>
+    </div>
+    <div class="site-footer__col">
+      <h3>Development</h3>
+      <ul>
+        <li><a href="https://pierrecochart.github.io/document-html-link-remover/">Link Remover Tool</a></li>
+        <li><a href="https://pierrecochart.github.io/word-doc-content-sanitizer/">Word Content Sanitizer</a></li>
+        <li><a href="https://pierrecochart.github.io/github-website-builder/">GitHub Website Builder</a></li>
+        <li><a href="https://pierrecochart.github.io/html-editor/">HTML Editor</a></li>
+        <li><a href="https://pierrecochart.github.io/app-store-event-previewer/">App Store Event Previewer</a></li>
+      </ul>
+    </div>
+  </div>
 
-                try {
-                    const webpBlob = await convertToWebP(file);
-                    
-                    // Calc savings
-                    totalOriginalBytes += file.size;
-                    totalNewBytes += webpBlob.size;
+  <div class="site-footer__bottom">
+    <p>&copy; <span id="footerYear"></span> <a href="https://uk.linkedin.com/in/pierrecochart">Pierre Cochart</a>. Free, open-source, client-side tools.</p>
+    <p>Built &amp; maintained by <a href="https://searchfoundry.co.uk" target="_blank" rel="noopener">The Search Foundry</a></p>
+  </div>
+</footer>
 
-                    // New filename
-                    const newName = file.name.substring(0, file.name.lastIndexOf('.')) + '.webp';
-                    
-                    // Add to ZIP
-                    zip.file(newName, webpBlob);
-                    
-                    // Update List Item
-                    const li = document.getElementById(`file-${file.name}`);
-                    if(li) {
-                        const badge = li.querySelector('.status-badge');
-                        badge.classList.add('done');
-                        badge.innerText = "Done";
-                    }
+<!-- Floating BMC widget — standard on every page -->
+<script data-name="BMC-Widget" data-cfasync="false" src="https://cdnjs.buymeacoffee.com/1.0.0/widget.prod.min.js" data-id="PierreCochart" data-description="Support me on Buy me a coffee!" data-message="" data-color="#0F6E8C" data-position="Right" data-x_margin="18" data-y_margin="18"></script>
 
-                } catch (error) {
-                    console.error("Error converting file:", file.name, error);
-                    const li = document.getElementById(`file-${file.name}`);
-                    if(li) li.querySelector('.status-badge').innerText = "Error";
-                }
+<script>
+    // DOM Elements
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const fileList = document.getElementById('fileList');
+    const controls = document.getElementById('controls');
+    const convertBtn = document.getElementById('convertBtn');
+    const downloadAllBtn = document.getElementById('downloadAllBtn');
+    const progressBar = document.getElementById('progressBar');
+    const progressContainer = document.getElementById('progressContainer');
+    const statusText = document.getElementById('statusText');
+    const savingsSection = document.getElementById('savingsSection');
+
+    let filesQueue = [];
+    let convertedFiles = [];
+    let totalOriginalBytes = 0;
+    let totalNewBytes = 0;
+
+    // --- Event Listeners ---
+
+    dropZone.addEventListener('click', () => fileInput.click());
+
+    dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('dragover');
+    });
+
+    dropZone.addEventListener('dragleave', () => {
+        dropZone.classList.remove('dragover');
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('dragover');
+        handleFiles(e.dataTransfer.files);
+    });
+
+    fileInput.addEventListener('change', (e) => {
+        handleFiles(e.target.files);
+    });
+
+    convertBtn.addEventListener('click', startConversion);
+
+    downloadAllBtn.addEventListener('click', downloadZip);
+
+    // --- Functions ---
+
+    function handleFiles(files) {
+        if (files.length === 0) return;
+
+        fileList.style.display = 'block';
+        controls.style.display = 'block';
+        downloadAllBtn.style.display = 'none';
+        savingsSection.style.display = 'none';
+        progressBar.style.width = '0%';
+
+        Array.from(files).forEach(file => {
+            if (file.type.match('image.*')) {
+                filesQueue.push(file);
+                addFileToList(file);
             }
+        });
 
-            // Finalize
-            progressBar.style.width = '100%';
-            statusText.innerText = "All images converted successfully!";
-            convertBtn.style.display = 'none';
-            downloadAllBtn.style.display = 'inline-block';
-            
-            showSavings();
+        statusText.innerText = `${filesQueue.length} images ready to convert.`;
+    }
 
-            // Prepare global zip for download
-            window.finalZip = zip;
+    function addFileToList(file) {
+        const li = document.createElement('li');
+        li.className = 'file-item';
+        li.id = `file-${file.name}`;
+        li.innerHTML = `
+            <span class="file-name" title="${file.name}">${file.name}</span>
+            <span class="status-badge">Pending</span>
+        `;
+        fileList.appendChild(li);
+    }
+
+    async function startConversion() {
+        if (filesQueue.length === 0) return;
+
+        convertBtn.disabled = true;
+        convertBtn.innerText = "Processing...";
+        progressContainer.style.display = 'block';
+
+        convertedFiles = [];
+        totalOriginalBytes = 0;
+        totalNewBytes = 0;
+
+        const zip = new JSZip();
+
+        for (let i = 0; i < filesQueue.length; i++) {
+            const file = filesQueue[i];
+
+            const percent = Math.round(((i) / filesQueue.length) * 100);
+            progressBar.style.width = `${percent}%`;
+            statusText.innerText = `Converting ${i + 1} of ${filesQueue.length}: ${file.name}`;
+
+            try {
+                const webpBlob = await convertToWebP(file);
+
+                totalOriginalBytes += file.size;
+                totalNewBytes += webpBlob.size;
+
+                const newName = file.name.substring(0, file.name.lastIndexOf('.')) + '.webp';
+
+                zip.file(newName, webpBlob);
+
+                const li = document.getElementById(`file-${file.name}`);
+                if(li) {
+                    const badge = li.querySelector('.status-badge');
+                    badge.classList.add('done');
+                    badge.innerText = "Done";
+                }
+
+            } catch (error) {
+                console.error("Error converting file:", file.name, error);
+                const li = document.getElementById(`file-${file.name}`);
+                if(li) li.querySelector('.status-badge').innerText = "Error";
+            }
         }
 
-        function convertToWebP(file) {
-            return new Promise((resolve, reject) => {
-                const img = new Image();
-                const url = URL.createObjectURL(file);
-                
-                img.onload = () => {
-                    const canvas = document.createElement('canvas');
-                    canvas.width = img.width;
-                    canvas.height = img.height;
-                    
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0);
-                    
-                    // Quality 0.8 is a good standard for WebP
-                    canvas.toBlob((blob) => {
-                        URL.revokeObjectURL(url); // Clean up memory
-                        if(blob) resolve(blob);
-                        else reject(new Error('Conversion failed'));
-                    }, 'image/webp', 0.8);
-                };
-                
-                img.onerror = () => {
+        progressBar.style.width = '100%';
+        statusText.innerText = "All images converted successfully!";
+        convertBtn.style.display = 'none';
+        downloadAllBtn.style.display = 'inline-block';
+
+        showSavings();
+
+        window.finalZip = zip;
+    }
+
+    function convertToWebP(file) {
+        return new Promise((resolve, reject) => {
+            const img = new Image();
+            const url = URL.createObjectURL(file);
+
+            img.onload = () => {
+                const canvas = document.createElement('canvas');
+                canvas.width = img.width;
+                canvas.height = img.height;
+
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0);
+
+                canvas.toBlob((blob) => {
                     URL.revokeObjectURL(url);
-                    reject(new Error('Image load failed'));
-                };
+                    if(blob) resolve(blob);
+                    else reject(new Error('Conversion failed'));
+                }, 'image/webp', 0.8);
+            };
 
-                img.src = url;
+            img.onerror = () => {
+                URL.revokeObjectURL(url);
+                reject(new Error('Image load failed'));
+            };
+
+            img.src = url;
+        });
+    }
+
+    function showSavings() {
+        const savedBytes = totalOriginalBytes - totalNewBytes;
+        const savedMb = (savedBytes / (1024 * 1024)).toFixed(2);
+        const savedPercent = ((savedBytes / totalOriginalBytes) * 100).toFixed(1);
+
+        document.getElementById('processedCount').innerText = filesQueue.length;
+        document.getElementById('totalOriginalSize').innerText = formatBytes(totalOriginalBytes);
+        document.getElementById('totalNewSize').innerText = formatBytes(totalNewBytes);
+        document.getElementById('totalSavings').innerText = savedPercent + "%";
+        document.getElementById('totalSavingsMb').innerText = savedMb + " MB";
+
+        savingsSection.style.display = 'block';
+    }
+
+    function formatBytes(bytes, decimals = 2) {
+        if (bytes === 0) return '0 Bytes';
+        const k = 1024;
+        const dm = decimals < 0 ? 0 : decimals;
+        const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+    }
+
+    function downloadZip() {
+        if(!window.finalZip) return;
+        statusText.innerText = "Generating ZIP file...";
+        window.finalZip.generateAsync({type:"blob"})
+        .then(function(content) {
+            saveAs(content, "converted_images.zip");
+            statusText.innerText = "Download started!";
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        var footerYearEl = document.getElementById('footerYear');
+        if (footerYearEl) footerYearEl.textContent = new Date().getFullYear();
+
+        var toggle = document.getElementById('navToggle');
+        var nav = document.getElementById('siteNav');
+        if (toggle && nav) {
+            toggle.addEventListener('click', function () {
+                var isOpen = nav.classList.toggle('is-open');
+                toggle.setAttribute('aria-expanded', isOpen);
             });
         }
-
-        function showSavings() {
-            const savedBytes = totalOriginalBytes - totalNewBytes;
-            const savedMb = (savedBytes / (1024 * 1024)).toFixed(2);
-            const savedPercent = ((savedBytes / totalOriginalBytes) * 100).toFixed(1);
-            
-            document.getElementById('processedCount').innerText = filesQueue.length;
-            document.getElementById('totalOriginalSize').innerText = formatBytes(totalOriginalBytes);
-            document.getElementById('totalNewSize').innerText = formatBytes(totalNewBytes);
-            document.getElementById('totalSavings').innerText = savedPercent + "%";
-            document.getElementById('totalSavingsMb').innerText = savedMb + " MB";
-            
-            savingsSection.style.display = 'block';
-        }
-
-        function formatBytes(bytes, decimals = 2) {
-            if (bytes === 0) return '0 Bytes';
-            const k = 1024;
-            const dm = decimals < 0 ? 0 : decimals;
-            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
-            const i = Math.floor(Math.log(bytes) / Math.log(k));
-            return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
-        }
-
-        function downloadZip() {
-            if(!window.finalZip) return;
-            statusText.innerText = "Generating ZIP file...";
-            window.finalZip.generateAsync({type:"blob"})
-            .then(function(content) {
-                saveAs(content, "converted_images.zip");
-                statusText.innerText = "Download started!";
+        document.querySelectorAll('.has-dropdown > .site-nav__link').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                if (window.innerWidth > 860) return;
+                var parent = btn.closest('.has-dropdown');
+                var isOpen = parent.classList.toggle('is-open');
+                btn.setAttribute('aria-expanded', isOpen);
             });
-        }
-
-    </script>
+        });
+    });
+</script>
 </body>
 </html>
